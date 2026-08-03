@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-
+from app.context.context_manager import ContextManager
 from app.api.chat import router as chat_router
 from app.conversation.store import ConversationStore
 from app.core.config import settings
@@ -14,11 +14,14 @@ llm_client = GroqClient(
     model=settings.llm_model,
 )
 
+context_manager = ContextManager(max_messages=20)
+
 conversation_store = ConversationStore()
 
 chat_service = ChatService(
     llm_client=llm_client,
     conversation_store=conversation_store,
+    context_manager=context_manager,
 )
 
 app.state.chat_service = chat_service

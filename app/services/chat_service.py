@@ -2,6 +2,7 @@ from app.conversation.models import Conversation
 from app.conversation.store import ConversationStore
 from app.llm.client import LLMClient
 from app.llm.models import LLMRequest, LLMResponse, Message
+from app.context.context_manager import ContextManager
 
 
 class ChatService:
@@ -9,9 +10,11 @@ class ChatService:
         self,
         llm_client: LLMClient,
         conversation_store: ConversationStore,
+        context_manager: ContextManager,
     ):
         self.llm_client = llm_client
-        self.conversation_store = conversation_store
+        self.conversation_store = conversation_store,
+        self.context_manager = context_manager
 
     async def chat(
         self,
@@ -32,8 +35,7 @@ class ChatService:
         )
 
         llm_request = LLMRequest(
-            messages=conversation.messages,
-        )
+            messages=self.context_manager.build_context(conversation.messages))
 
         response = await self.llm_client.generate(llm_request)
 
