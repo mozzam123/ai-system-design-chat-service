@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.chat import router as chat_router
+from app.conversation.store import ConversationStore
 from app.core.config import settings
 from app.llm.providers.groq import GroqClient
 from app.services.chat_service import ChatService
@@ -13,7 +14,12 @@ llm_client = GroqClient(
     model=settings.llm_model,
 )
 
-chat_service = ChatService(llm_client)
+conversation_store = ConversationStore()
+
+chat_service = ChatService(
+    llm_client=llm_client,
+    conversation_store=conversation_store,
+)
 
 app.state.chat_service = chat_service
 
